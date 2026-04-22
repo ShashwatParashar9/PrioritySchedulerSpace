@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #ffd54f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        img {
+            width: 120px;
+            margin-bottom: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+
+        li {
+            background: #f1f1f1;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .high { color: red; font-weight: bold; }
+        .medium { color: orange; font-weight: bold; }
+        .low { color: green; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+
+    <h1>My Tasks</h1>
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+
+    <select id="priority">
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+    </select>
+
+    <button onclick="addTask()">Add Task</button>
+
+    <ul id="taskList"></ul>
+
+</div>
+
+<script>
+    async function addTask() {
+        let task = document.getElementById("taskInput").value;
+        let priority = document.getElementById("priority").value;
+
+        if (task === "") {
+            alert("Enter a task!");
+            return;
+        }
+
+        await fetch('/addTask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: task, priority: priority })
+        });
+
+        document.getElementById("taskInput").value = "";
+        loadTasks();
+    }
+
+    async function loadTasks() {
+        let res = await fetch('/getTasks');
+        let data = await res.json();
+
+        let list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        data.forEach(task => {
+            let li = document.createElement("li");
+
+            li.innerHTML =
+                "<span class='" + task.priority + "'>" + task.name + "</span>" +
+                "<button onclick='deleteTask(\"" + task._id + "\")'>Delete</button>";
+
+            list.appendChild(li);
+        });
+    }
+
+    async function deleteTask(id) {
+        await fetch('/deleteTask/' + id, {
+            method: 'DELETE'
+        });
+
+        loadTasks();
+    }
+
+    window.onload = loadTasks;
+</script>
+
+</body>
+</html>
